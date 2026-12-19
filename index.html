@@ -1,156 +1,483 @@
-<style>
-  .chiwawasms-kb-article .code-card {
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    border-radius: 8px;
-    margin: 14px 0 22px;
-    overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-  .chiwawasms-kb-article .code-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #1e293b;
-    padding: 8px 14px;
-    font-size: 12px;
-    color: #cbd5e1;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-  .chiwawasms-kb-article .copy-btn {
-    background: #334155;
-    color: #f8fafc;
-    border: 1px solid #475569;
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .chiwawasms-kb-article .copy-btn:hover {
-    background: #475569;
-  }
-  .chiwawasms-kb-article .copy-btn.copied {
-    background: #059669;
-    border-color: #059669;
-    color: #ffffff;
-  }
-  .chiwawasms-kb-article .code-card pre {
-    margin: 0;
-    padding: 14px 16px;
-    overflow-x: auto;
-    color: #f1f5f9;
-    font-size: 13px;
-    line-height: 1.55;
-    background: transparent;
-  }
-  .chiwawasms-kb-article .code-card code {
-    background: transparent;
-    padding: 0;
-    color: inherit;
-    font-family: inherit;
-  }
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChiwawaSMS API Integration Guide (PHP, Laravel, Python, Node.js & WordPress)</title>
+  <meta name="description" content="Connect your website, mobile app, or WordPress store to ChiwawaSMS in Tanzania. Copy-paste code examples for sending Bulk SMS and OTPs across Vodacom, Yas, Airtel, Halotel, and TTCL using cURL, PHP, Laravel, Python, and Node.js." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #7f1d1d;       /* ChiwawaHost maroon */
+      --accent-soft: #fef2f2;
+      --gold: #d97706;         /* ChiwawaHost gold */
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-text: #f1f5f9;
+      --radius: 10px;
+    }
 
-<article class="chiwawasms-kb-article">
-  <h1>ChiwawaSMS API Integration & WordPress Plugin Guide</h1>
+    * {
+      box-sizing: border-box;
+    }
 
-  <p>Connect ChiwawaSMS directly to your website, mobile app, ERP, or WordPress store to send OTP codes, order confirmations, payment alerts, and bulk notifications across Tanzania (Vodacom, Yas, Airtel, Halotel, and TTCL).</p>
+    html {
+      scroll-behavior: smooth;
+    }
 
-  <blockquote>
-    <strong>Security Note:</strong> Keep your API key strictly on your backend server. Never paste <code>YOUR_CHIWAWA_API_KEY</code> into frontend JavaScript, mobile app bundles, or public GitHub repositories.
-  </blockquote>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
 
-  <hr>
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-  <h2>1. Base URL & Authentication</h2>
-  <p>All requests must use HTTPS and include your API key as a <strong>Bearer Token</strong> in the <code>Authorization</code> header.</p>
-  <ul>
-    <li><strong>Base URL:</strong> <code>https://chiwawahost.com/api/client/chiwawasms?role=guest</code></li>
-    <li><strong>Required Headers:</strong></li>
-  </ul>
-  <div class="code-card">
-    <div class="code-header"><span>HTTP Headers</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code>Authorization: Bearer YOUR_CHIWAWA_API_KEY
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 18px;
+      font-size: 0.92rem;
+    }
+
+    .header-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .header-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 84px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+    }
+
+    .sidebar h4 {
+      margin: 0 0 10px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .sidebar ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sidebar li {
+      margin: 4px 0;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .sidebar a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Article Card */
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .article-card h1 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .article-card h2 {
+      margin: 36px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.4rem;
+      color: var(--text);
+      scroll-margin-top: 84px;
+    }
+
+    .article-card h3 {
+      margin: 24px 0 8px;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .article-card p,
+    .article-card li {
+      color: #334155;
+      font-size: 0.97rem;
+    }
+
+    .article-card hr {
+      display: none;
+    }
+
+    .article-card blockquote {
+      margin: 20px 0;
+      padding: 14px 18px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      color: #450a0a;
+      font-size: 0.94rem;
+    }
+
+    /* Inline code */
+    .article-card :not(pre) > code {
+      background: #f1f5f9;
+      color: #991b1b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Method Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+    }
+
+    .badge-post {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-get {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Code Blocks */
+    .code-card {
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      margin: 12px 0 20px;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--code-header);
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #475569;
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 13px;
+      line-height: 1.55;
+      background: transparent;
+    }
+
+    .code-card code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .site-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 16px 48px;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .article-card {
+        padding: 24px 20px;
+      }
+
+      .article-card h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#">
+        <span class="brand-badge">DOCS</span>
+        <span>ChiwawaSMS API</span>
+      </a>
+      <nav class="header-links">
+        <a href="https://chiwawahost.com/chiwawasms" target="_blank" rel="noopener">ChiwawaSMS Home</a>
+        <a href="https://chiwawahost.com" target="_blank" rel="noopener">ChiwawaHost</a>
+        <a href="https://wa.me/255753359588" target="_blank" rel="noopener">WhatsApp Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h4>On This Page</h4>
+      <ul>
+        <li><a href="#auth">1. Base URL &amp; Auth</a></li>
+        <li><a href="#endpoints">2. API Endpoints</a></li>
+        <li><a href="#send-sms">3. Sending SMS (POST)</a></li>
+        <li><a href="#get-endpoints">4. Account &amp; Logs (GET)</a></li>
+        <li><a href="#wordpress">5. WordPress Plugin</a></li>
+        <li><a href="#troubleshooting">6. Troubleshooting</a></li>
+      </ul>
+    </aside>
+
+    <article class="article-card">
+      <h1>ChiwawaSMS API Integration &amp; WordPress Plugin Guide</h1>
+
+      <p>Connect ChiwawaSMS directly to your website, mobile app, ERP, or WordPress store to send OTP codes, order confirmations, payment alerts, and bulk notifications across Tanzania (Vodacom, Yas, Airtel, Halotel, and TTCL).</p>
+
+      <blockquote>
+        <strong>Security Note:</strong> Keep your API key strictly on your backend server. Never paste <code>YOUR_CHIWAWA_API_KEY</code> into frontend JavaScript, mobile app bundles, or public GitHub repositories.
+      </blockquote>
+
+      <h2 id="auth">1. Base URL &amp; Authentication</h2>
+      <p>All requests must use HTTPS and include your API key as a <strong>Bearer Token</strong> in the <code>Authorization</code> header.</p>
+      <ul>
+        <li><strong>Base URL:</strong> <code>https://chiwawahost.com/api/client/chiwawasms?role=guest</code></li>
+        <li><strong>Required Headers:</strong></li>
+      </ul>
+      <div class="code-card">
+        <div class="code-header"><span>HTTP Headers</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code>Authorization: Bearer YOUR_CHIWAWA_API_KEY
 Content-Type: application/json</code></pre>
-  </div>
+      </div>
 
-  <hr>
+      <h2 id="endpoints">2. API Endpoints Overview</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-post">POST</span></td>
+              <td><code>/v1_send</code></td>
+              <td>Send a single SMS or bulk message to multiple recipients.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-get">GET</span></td>
+              <td><code>/v1_balance</code></td>
+              <td>Check your remaining SMS credit balance.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-get">GET</span></td>
+              <td><code>/v1_messages</code></td>
+              <td>Retrieve sent message logs and delivery history.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-get">GET</span></td>
+              <td><code>/v1_senders</code></td>
+              <td>List all approved Sender IDs linked to your account.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <h2>2. API Endpoints Overview</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Method</th>
-        <th>Endpoint</th>
-        <th>Purpose</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>POST</code></td>
-        <td><code>/v1_send</code></td>
-        <td>Send a single SMS or bulk message to multiple recipients.</td>
-      </tr>
-      <tr>
-        <td><code>GET</code></td>
-        <td><code>/v1_balance</code></td>
-        <td>Check your remaining SMS credit balance.</td>
-      </tr>
-      <tr>
-        <td><code>GET</code></td>
-        <td><code>/v1_messages</code></td>
-        <td>Retrieve sent message logs and delivery history.</td>
-      </tr>
-      <tr>
-        <td><code>GET</code></td>
-        <td><code>/v1_senders</code></td>
-        <td>List all approved Sender IDs linked to your account.</td>
-      </tr>
-    </tbody>
-  </table>
+      <h3><code>POST /v1_send</code> Parameters</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Required</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>to</code></td>
+              <td><code>string</code> or <code>array</code></td>
+              <td>Yes</td>
+              <td>Tanzanian phone number(s) in <code>255XXXXXXXXX</code> format without <code>+</code> (e.g., <code>"255712345678"</code> or <code>["255712345678", "255754000000"]</code>).</td>
+            </tr>
+            <tr>
+              <td><code>message</code></td>
+              <td><code>string</code></td>
+              <td>Yes</td>
+              <td>Text content of the SMS.</td>
+            </tr>
+            <tr>
+              <td><code>sender_name</code></td>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>Approved Sender ID. Leave blank (<code>""</code>) or omit to use your account default.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <h3><code>POST /v1_send</code> Parameters</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>Field</th>
-        <th>Type</th>
-        <th>Required</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>to</code></td>
-        <td><code>string</code> or <code>array</code></td>
-        <td>Yes</td>
-        <td>Tanzanian phone number(s) in <code>255XXXXXXXXX</code> format without <code>+</code> (e.g., <code>"255712345678"</code> or <code>["255712345678", "255754000000"]</code>).</td>
-      </tr>
-      <tr>
-        <td><code>message</code></td>
-        <td><code>string</code></td>
-        <td>Yes</td>
-        <td>Text content of the SMS.</td>
-      </tr>
-      <tr>
-        <td><code>sender_name</code></td>
-        <td><code>string</code></td>
-        <td>No</td>
-        <td>Approved Sender ID. Leave blank (<code>""</code>) or omit to use your account default.</td>
-      </tr>
-    </tbody>
-  </table>
+      <h2 id="send-sms">3. Sending SMS (<code>POST /v1_send</code>)</h2>
 
-  <hr>
-
-  <h2>3. Sending SMS (<code>POST /v1_send</code>)</h2>
-
-  <h3>cURL</h3>
-  <p>Quickly test your API key from the terminal:</p>
-  <div class="code-card">
-    <div class="code-header"><span>bash (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-bash">curl -X POST "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send" \
+      <h3>cURL</h3>
+      <p>Quickly test your API key from the terminal:</p>
+      <div class="code-card">
+        <div class="code-header"><span>bash (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X POST "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send" \
   -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -158,25 +485,25 @@ Content-Type: application/json</code></pre>
     "message": "Hello from my website!",
     "sender_name": ""
   }'</code></pre>
-  </div>
+      </div>
 
-  <h3>PHP (cURL)</h3>
-  <p>Works on plain PHP sites, CodeIgniter, and custom scripts:</p>
-  <div class="code-card">
-    <div class="code-header"><span>PHP</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php"><?php
+      <h3>PHP (cURL)</h3>
+      <p>Works on plain PHP sites, CodeIgniter, and custom scripts:</p>
+      <div class="code-card">
+        <div class="code-header"><span>PHP</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">&lt;?php
 $ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send");
 
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => [
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_POST =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
         "Content-Type: application/json",
     ],
-    CURLOPT_POSTFIELDS => json_encode([
-        "to" => "255712345678",
-        "message" => "Your OTP code is 482910",
+    CURLOPT_POSTFIELDS =&gt; json_encode([
+        "to" =&gt; "255712345678",
+        "message" =&gt; "Your OTP code is 482910",
     ]),
 ]);
 
@@ -184,37 +511,37 @@ $response = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($response);
-?></code></pre>
-  </div>
+?&gt;</code></pre>
+      </div>
 
-  <h3>Laravel (HTTP Client)</h3>
-  <p>Add your API key to your <code>.env</code> file first:</p>
-  <div class="code-card">
-    <div class="code-header"><span>.env</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-env">CHIWAWASMS_API_KEY=your_api_key_here
+      <h3>Laravel (HTTP Client)</h3>
+      <p>Add your API key to your <code>.env</code> file first:</p>
+      <div class="code-card">
+        <div class="code-header"><span>.env</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-env">CHIWAWASMS_API_KEY=your_api_key_here
 CHIWAWASMS_BASE_URL="https://chiwawahost.com/api/client/chiwawasms?role=guest"</code></pre>
-  </div>
-  <p>Then send messages using Laravel's built-in <code>Http</code> facade:</p>
-  <div class="code-card">
-    <div class="code-header"><span>Laravel (PHP)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php">use Illuminate\Support\Facades\Http;
+      </div>
+      <p>Then send messages using Laravel's built-in <code>Http</code> facade:</p>
+      <div class="code-card">
+        <div class="code-header"><span>Laravel (PHP)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">use Illuminate\Support\Facades\Http;
 
 $response = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->acceptJson()
-    ->post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
-        'to' => '255712345678',
-        'message' => 'Your order #1042 has been confirmed!',
-        'sender_name' => '',
+    -&gt;acceptJson()
+    -&gt;post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
+        'to' =&gt; '255712345678',
+        'message' =&gt; 'Your order #1042 has been confirmed!',
+        'sender_name' =&gt; '',
     ]);
 
-$data = $response->json();</code></pre>
-  </div>
+$data = $response-&gt;json();</code></pre>
+      </div>
 
-  <h3>Python (<code>requests</code>)</h3>
-  <p>Install <code>requests</code> (<code>pip install requests</code>) if you haven't already:</p>
-  <div class="code-card">
-    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-python">import requests
+      <h3>Python (<code>requests</code>)</h3>
+      <p>Install <code>requests</code> (<code>pip install requests</code>) if you haven't already:</p>
+      <div class="code-card">
+        <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-python">import requests
 
 url = "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send"
 headers = {
@@ -229,13 +556,13 @@ payload = {
 
 response = requests.post(url, json=payload, headers=headers, timeout=15)
 print(response.json())</code></pre>
-  </div>
+      </div>
 
-  <h3>Node.js / JavaScript (<code>fetch</code>)</h3>
-  <p>Requires Node.js 18 or newer. Pass <code>to</code> as an array for multiple recipients:</p>
-  <div class="code-card">
-    <div class="code-header"><span>JavaScript / Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send", {
+      <h3>Node.js / JavaScript (<code>fetch</code>)</h3>
+      <p>Requires Node.js 18 or newer. Pass <code>to</code> as an array for multiple recipients:</p>
+      <div class="code-card">
+        <div class="code-header"><span>JavaScript / Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send", {
   method: "POST",
   headers: {
     "Authorization": "Bearer YOUR_CHIWAWA_API_KEY",
@@ -249,27 +576,25 @@ print(response.json())</code></pre>
 
 const data = await res.json();
 console.log(data);</code></pre>
-  </div>
+      </div>
 
-  <hr>
+      <h2 id="get-endpoints">4. Account &amp; Log Endpoints (<code>GET</code>)</h2>
+      <p>Use these endpoints to monitor your SMS credit balance, inspect delivery logs, and confirm active Sender IDs before sending campaigns.</p>
 
-  <h2>4. Account & Log Endpoints (<code>GET</code>)</h2>
-  <p>Use these endpoints to monitor your SMS credit balance, inspect delivery logs, and confirm active Sender IDs before sending campaigns.</p>
-
-  <h3>Check Credit Balance (<code>GET /v1_balance</code>)</h3>
-  <div class="code-card">
-    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance" \
+      <h3>Check Credit Balance (<code>GET /v1_balance</code>)</h3>
+      <div class="code-card">
+        <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance" \
   -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
-  </div>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>PHP (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php"><?php
+      <div class="code-card">
+        <div class="code-header"><span>PHP (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">&lt;?php
 $ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance");
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
     ],
 ]);
@@ -277,117 +602,120 @@ $balance = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($balance);
-?></code></pre>
-  </div>
+?&gt;</code></pre>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php">$balance = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
-    ->json();</code></pre>
-  </div>
+      <div class="code-card">
+        <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">$balance = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
+    -&gt;json();</code></pre>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-python">res = requests.get(
+      <div class="code-card">
+        <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-python">res = requests.get(
     "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance",
     headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
     timeout=15,
 )
 print(res.json())</code></pre>
-  </div>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance", {
+      <div class="code-card">
+        <div class="code-header"><span>Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance", {
   headers: { "Authorization": "Bearer YOUR_CHIWAWA_API_KEY" }
 });
 console.log(await res.json());</code></pre>
-  </div>
+      </div>
 
-  <h3>Retrieve Message History (<code>GET /v1_messages</code>)</h3>
-  <div class="code-card">
-    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_messages" \
+      <h3>Retrieve Message History (<code>GET /v1_messages</code>)</h3>
+      <div class="code-card">
+        <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_messages" \
   -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
-  </div>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php">$messages = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
-    ->json();</code></pre>
-  </div>
+      <div class="code-card">
+        <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">$messages = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
+    -&gt;json();</code></pre>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-python">res = requests.get(
+      <div class="code-card">
+        <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-python">res = requests.get(
     "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_messages",
     headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
     timeout=15,
 )
 print(res.json())</code></pre>
-  </div>
+      </div>
 
-  <h3>List Approved Sender IDs (<code>GET /v1_senders</code>)</h3>
-  <div class="code-card">
-    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_senders" \
+      <h3>List Approved Sender IDs (<code>GET /v1_senders</code>)</h3>
+      <div class="code-card">
+        <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_senders" \
   -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
-  </div>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-php">$senders = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
-    ->json();</code></pre>
-  </div>
+      <div class="code-card">
+        <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-php">$senders = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
+    -&gt;json();</code></pre>
+      </div>
 
-  <div class="code-card">
-    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-    <pre><code class="language-python">res = requests.get(
+      <div class="code-card">
+        <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-python">res = requests.get(
     "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_senders",
     headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
     timeout=15,
 )
 print(res.json())</code></pre>
-  </div>
+      </div>
 
-  <hr>
+      <h2 id="wordpress">5. WordPress Plugin Integration</h2>
+      <p>Running <strong>WordPress</strong> or <strong>WooCommerce</strong>? Skip the code and connect your site with the official ChiwawaSMS plugin:</p>
+      <ol>
+        <li><strong>Download the plugin <code>.zip</code></strong> from your WordPress plugin area (or request it from support).</li>
+        <li>In your WordPress Dashboard, go to <strong>Plugins &gt; Add New &gt; Upload Plugin</strong>.</li>
+        <li>Upload the <code>.zip</code> file, click <strong>Install Now</strong>, and click <strong>Activate Plugin</strong>.</li>
+        <li>Open <strong>ChiwawaSMS</strong> in the WordPress sidebar menu.</li>
+        <li>Paste your <code>YOUR_CHIWAWA_API_KEY</code>, enter your approved <strong>Sender Name</strong> (optional), and save changes.</li>
+        <li>Run a quick test SMS or check your balance inside the plugin to confirm your connection works.</li>
+      </ol>
 
-  <h2>5. WordPress Plugin Integration</h2>
-  <p>Running <strong>WordPress</strong> or <strong>WooCommerce</strong>? Skip the code and connect your site with the official ChiwawaSMS plugin:</p>
-  <ol>
-    <li><strong>Download the plugin <code>.zip</code></strong> from your wordpress plugin area (or request it from support).</li>
-    <li>In your WordPress Dashboard, go to <strong>Plugins > Add New > Upload Plugin</strong>.</li>
-    <li>Upload the <code>.zip</code> file, click <strong>Install Now</strong>, and click <strong>Activate Plugin</strong>.</li>
-    <li>Open <strong>ChiwawaSMS</strong> in the WordPress sidebar menu.</li>
-    <li>Paste your <code>YOUR_CHIWAWA_API_KEY</code>, enter your approved <strong>Sender Name</strong> (optional), and save changes.</li>
-    <li>Run a quick test SMS or check your balance inside the plugin to confirm your connection works.</li>
-  </ol>
+      <h2 id="troubleshooting">6. Quick Troubleshooting Checklist</h2>
+      <ul>
+        <li><strong>Phone number format:</strong> Always use 12 digits in <code>255XXXXXXXXX</code> format (no <code>+</code>, no spaces, no leading <code>0</code>).</li>
+        <li><strong>Sender ID errors:</strong> Call <code>GET /v1_senders</code> to confirm the exact spelling and approval status of your custom Sender ID before passing <code>sender_name</code>.</li>
+        <li><strong>Low credits:</strong> Call <code>GET /v1_balance</code> before running scheduled broadcasts or high-volume OTP queues.</li>
+        <li><strong>Support:</strong> Contact ChiwawaHost on WhatsApp at <strong>+255 753 359 588</strong> or open a ticket in your client area if you need help debugging a payload.</li>
+      </ul>
+    </article>
+  </main>
 
-  <hr>
+  <footer class="site-footer">
+    &copy; 2026 <a href="https://chiwawahost.com" target="_blank" rel="noopener">ChiwawaHost</a> &middot; ChiwawaSMS API Documentation
+  </footer>
 
-  <h2>6. Quick Troubleshooting Checklist</h2>
-  <ul>
-    <li><strong>Phone number format:</strong> Always use 12 digits in <code>255XXXXXXXXX</code> format (no <code>+</code>, no spaces, no leading <code>0</code>).</li>
-    <li><strong>Sender ID errors:</strong> Call <code>GET /v1_senders</code> to confirm the exact spelling and approval status of your custom Sender ID before passing <code>sender_name</code>.</li>
-    <li><strong>Low credits:</strong> Call <code>GET /v1_balance</code> before running scheduled broadcasts or high-volume OTP queues.</li>
-    <li><strong>Support:</strong> Contact ChiwawaHost on WhatsApp at <strong>+255 753 359 588</strong> or open a ticket in your client area if you need help debugging a payload.</li>
-  </ul>
-</article>
-
-<script>
-  function copyChiwawaCode(btn) {
-    const code = btn.closest('.code-card').querySelector('code').innerText;
-    navigator.clipboard.writeText(code).then(() => {
-      const original = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.classList.remove('copied');
-      }, 2000);
-    });
-  }
-</script>
+  <script>
+    function copyChiwawaCode(btn) {
+      const code = btn.closest('.code-card').querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
