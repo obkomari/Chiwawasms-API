@@ -1,0 +1,393 @@
+<style>
+  .chiwawasms-kb-article .code-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    margin: 14px 0 22px;
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .chiwawasms-kb-article .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .chiwawasms-kb-article .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .chiwawasms-kb-article .copy-btn:hover {
+    background: #475569;
+  }
+  .chiwawasms-kb-article .copy-btn.copied {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+  }
+  .chiwawasms-kb-article .code-card pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: #f1f5f9;
+    font-size: 13px;
+    line-height: 1.55;
+    background: transparent;
+  }
+  .chiwawasms-kb-article .code-card code {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+  }
+</style>
+
+<article class="chiwawasms-kb-article">
+  <h1>ChiwawaSMS API Integration & WordPress Plugin Guide</h1>
+
+  <p>Connect ChiwawaSMS directly to your website, mobile app, ERP, or WordPress store to send OTP codes, order confirmations, payment alerts, and bulk notifications across Tanzania (Vodacom, Yas, Airtel, Halotel, and TTCL).</p>
+
+  <blockquote>
+    <strong>Security Note:</strong> Keep your API key strictly on your backend server. Never paste <code>YOUR_CHIWAWA_API_KEY</code> into frontend JavaScript, mobile app bundles, or public GitHub repositories.
+  </blockquote>
+
+  <hr>
+
+  <h2>1. Base URL & Authentication</h2>
+  <p>All requests must use HTTPS and include your API key as a <strong>Bearer Token</strong> in the <code>Authorization</code> header.</p>
+  <ul>
+    <li><strong>Base URL:</strong> <code>https://chiwawahost.com/api/client/chiwawasms?role=guest</code></li>
+    <li><strong>Required Headers:</strong></li>
+  </ul>
+  <div class="code-card">
+    <div class="code-header"><span>HTTP Headers</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code>Authorization: Bearer YOUR_CHIWAWA_API_KEY
+Content-Type: application/json</code></pre>
+  </div>
+
+  <hr>
+
+  <h2>2. API Endpoints Overview</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Endpoint</th>
+        <th>Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>POST</code></td>
+        <td><code>/v1_send</code></td>
+        <td>Send a single SMS or bulk message to multiple recipients.</td>
+      </tr>
+      <tr>
+        <td><code>GET</code></td>
+        <td><code>/v1_balance</code></td>
+        <td>Check your remaining SMS credit balance.</td>
+      </tr>
+      <tr>
+        <td><code>GET</code></td>
+        <td><code>/v1_messages</code></td>
+        <td>Retrieve sent message logs and delivery history.</td>
+      </tr>
+      <tr>
+        <td><code>GET</code></td>
+        <td><code>/v1_senders</code></td>
+        <td>List all approved Sender IDs linked to your account.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3><code>POST /v1_send</code> Parameters</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Required</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>to</code></td>
+        <td><code>string</code> or <code>array</code></td>
+        <td>Yes</td>
+        <td>Tanzanian phone number(s) in <code>255XXXXXXXXX</code> format without <code>+</code> (e.g., <code>"255712345678"</code> or <code>["255712345678", "255754000000"]</code>).</td>
+      </tr>
+      <tr>
+        <td><code>message</code></td>
+        <td><code>string</code></td>
+        <td>Yes</td>
+        <td>Text content of the SMS.</td>
+      </tr>
+      <tr>
+        <td><code>sender_name</code></td>
+        <td><code>string</code></td>
+        <td>No</td>
+        <td>Approved Sender ID. Leave blank (<code>""</code>) or omit to use your account default.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <h2>3. Sending SMS (<code>POST /v1_send</code>)</h2>
+
+  <h3>cURL</h3>
+  <p>Quickly test your API key from the terminal:</p>
+  <div class="code-card">
+    <div class="code-header"><span>bash (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-bash">curl -X POST "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send" \
+  -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "255712345678",
+    "message": "Hello from my website!",
+    "sender_name": ""
+  }'</code></pre>
+  </div>
+
+  <h3>PHP (cURL)</h3>
+  <p>Works on plain PHP sites, CodeIgniter, and custom scripts:</p>
+  <div class="code-card">
+    <div class="code-header"><span>PHP</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php"><?php
+$ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send");
+
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => [
+        "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
+        "Content-Type: application/json",
+    ],
+    CURLOPT_POSTFIELDS => json_encode([
+        "to" => "255712345678",
+        "message" => "Your OTP code is 482910",
+    ]),
+]);
+
+$response = json_decode(curl_exec($ch), true);
+curl_close($ch);
+
+print_r($response);
+?></code></pre>
+  </div>
+
+  <h3>Laravel (HTTP Client)</h3>
+  <p>Add your API key to your <code>.env</code> file first:</p>
+  <div class="code-card">
+    <div class="code-header"><span>.env</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-env">CHIWAWASMS_API_KEY=your_api_key_here
+CHIWAWASMS_BASE_URL="https://chiwawahost.com/api/client/chiwawasms?role=guest"</code></pre>
+  </div>
+  <p>Then send messages using Laravel's built-in <code>Http</code> facade:</p>
+  <div class="code-card">
+    <div class="code-header"><span>Laravel (PHP)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php">use Illuminate\Support\Facades\Http;
+
+$response = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    ->acceptJson()
+    ->post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
+        'to' => '255712345678',
+        'message' => 'Your order #1042 has been confirmed!',
+        'sender_name' => '',
+    ]);
+
+$data = $response->json();</code></pre>
+  </div>
+
+  <h3>Python (<code>requests</code>)</h3>
+  <p>Install <code>requests</code> (<code>pip install requests</code>) if you haven't already:</p>
+  <div class="code-card">
+    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-python">import requests
+
+url = "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send"
+headers = {
+    "Authorization": "Bearer YOUR_CHIWAWA_API_KEY",
+    "Content-Type": "application/json",
+}
+payload = {
+    "to": ["255712345678"],
+    "message": "Your verification code is 482910",
+    "sender_name": "",
+}
+
+response = requests.post(url, json=payload, headers=headers, timeout=15)
+print(response.json())</code></pre>
+  </div>
+
+  <h3>Node.js / JavaScript (<code>fetch</code>)</h3>
+  <p>Requires Node.js 18 or newer. Pass <code>to</code> as an array for multiple recipients:</p>
+  <div class="code-card">
+    <div class="code-header"><span>JavaScript / Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_CHIWAWA_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    to: ["255712345678"],
+    message: "Order #1042 confirmed!"
+  })
+});
+
+const data = await res.json();
+console.log(data);</code></pre>
+  </div>
+
+  <hr>
+
+  <h2>4. Account & Log Endpoints (<code>GET</code>)</h2>
+  <p>Use these endpoints to monitor your SMS credit balance, inspect delivery logs, and confirm active Sender IDs before sending campaigns.</p>
+
+  <h3>Check Credit Balance (<code>GET /v1_balance</code>)</h3>
+  <div class="code-card">
+    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance" \
+  -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>PHP (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php"><?php
+$ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+        "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
+    ],
+]);
+$balance = json_decode(curl_exec($ch), true);
+curl_close($ch);
+
+print_r($balance);
+?></code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php">$balance = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
+    ->json();</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-python">res = requests.get(
+    "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance",
+    headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
+    timeout=15,
+)
+print(res.json())</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Node.js</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-javascript">const res = await fetch("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance", {
+  headers: { "Authorization": "Bearer YOUR_CHIWAWA_API_KEY" }
+});
+console.log(await res.json());</code></pre>
+  </div>
+
+  <h3>Retrieve Message History (<code>GET /v1_messages</code>)</h3>
+  <div class="code-card">
+    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_messages" \
+  -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php">$messages = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
+    ->json();</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-python">res = requests.get(
+    "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_messages",
+    headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
+    timeout=15,
+)
+print(res.json())</code></pre>
+  </div>
+
+  <h3>List Approved Sender IDs (<code>GET /v1_senders</code>)</h3>
+  <div class="code-card">
+    <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_senders" \
+  -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-php">$senders = Http::withToken(env('CHIWAWASMS_API_KEY'))
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
+    ->json();</code></pre>
+  </div>
+
+  <div class="code-card">
+    <div class="code-header"><span>Python</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+    <pre><code class="language-python">res = requests.get(
+    "https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_senders",
+    headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
+    timeout=15,
+)
+print(res.json())</code></pre>
+  </div>
+
+  <hr>
+
+  <h2>5. WordPress Plugin Integration</h2>
+  <p>Running <strong>WordPress</strong> or <strong>WooCommerce</strong>? Skip the code and connect your site with the official ChiwawaSMS plugin:</p>
+  <ol>
+    <li><strong>Download the plugin <code>.zip</code></strong> from your wordpress plugin area (or request it from support).</li>
+    <li>In your WordPress Dashboard, go to <strong>Plugins > Add New > Upload Plugin</strong>.</li>
+    <li>Upload the <code>.zip</code> file, click <strong>Install Now</strong>, and click <strong>Activate Plugin</strong>.</li>
+    <li>Open <strong>ChiwawaSMS</strong> in the WordPress sidebar menu.</li>
+    <li>Paste your <code>YOUR_CHIWAWA_API_KEY</code>, enter your approved <strong>Sender Name</strong> (optional), and save changes.</li>
+    <li>Run a quick test SMS or check your balance inside the plugin to confirm your connection works.</li>
+  </ol>
+
+  <hr>
+
+  <h2>6. Quick Troubleshooting Checklist</h2>
+  <ul>
+    <li><strong>Phone number format:</strong> Always use 12 digits in <code>255XXXXXXXXX</code> format (no <code>+</code>, no spaces, no leading <code>0</code>).</li>
+    <li><strong>Sender ID errors:</strong> Call <code>GET /v1_senders</code> to confirm the exact spelling and approval status of your custom Sender ID before passing <code>sender_name</code>.</li>
+    <li><strong>Low credits:</strong> Call <code>GET /v1_balance</code> before running scheduled broadcasts or high-volume OTP queues.</li>
+    <li><strong>Support:</strong> Contact ChiwawaHost on WhatsApp at <strong>+255 753 359 588</strong> or open a ticket in your client area if you need help debugging a payload.</li>
+  </ul>
+</article>
+
+<script>
+  function copyChiwawaCode(btn) {
+    const code = btn.closest('.code-card').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
