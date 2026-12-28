@@ -554,9 +554,10 @@
         <li><a href="#auth">1. Base URL & Auth</a></li>
         <li><a href="#endpoints">2. API Endpoints</a></li>
         <li><a href="#send-sms">3. Sending SMS (POST)</a></li>
-        <li><a href="#get-endpoints">4. Account & Logs (GET)</a></li>
-        <li><a href="#wordpress">5. WordPress Plugin</a></li>
-        <li><a href="#troubleshooting">6. Troubleshooting</a></li>
+        <li><a href="#responses">4. Response Format</a></li>
+        <li><a href="#get-endpoints">5. Account & Logs (GET)</a></li>
+        <li><a href="#wordpress">6. WordPress Plugin</a></li>
+        <li><a href="#troubleshooting">7. Troubleshooting</a></li>
       </ul>
     </aside>
 
@@ -646,6 +647,18 @@ Content-Type: application/json</code></pre>
               <td>No</td>
               <td>Approved Sender ID. Leave blank (<code>""</code>) or omit to use your account default.</td>
             </tr>
+            <tr>
+              <td><code>is_scheduled</code></td>
+              <td><code>boolean</code></td>
+              <td>No</td>
+              <td>Set to <code>true</code> to schedule the SMS for later delivery (default: <code>false</code>).</td>
+            </tr>
+            <tr>
+              <td><code>scheduled_date</code></td>
+              <td><code>string</code></td>
+              <td>No</td>
+              <td>Future date/time for scheduled messages (e.g., <code>"2026-12-30 14:00:00"</code>). Required when <code>is_scheduled</code> is <code>true</code>.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -670,19 +683,19 @@ Content-Type: application/json</code></pre>
       <p>Works on plain PHP sites, CodeIgniter, and custom scripts:</p>
       <div class="code-card">
         <div class="code-header"><span>PHP</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-        <pre><code class="language-php"><?php
+        <pre><code class="language-php">&lt;?php
 $ch = curl_init("https://chiwawahost.com/api/guest/chiwawasms/v1_send");
 
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => [
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_POST =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
         "Content-Type: application/json",
     ],
-    CURLOPT_POSTFIELDS => json_encode([
-        "to" => "255712345678",
-        "message" => "Your OTP code is 482910",
+    CURLOPT_POSTFIELDS =&gt; json_encode([
+        "to" =&gt; "255712345678",
+        "message" =&gt; "Your OTP code is 482910",
     ]),
 ]);
 
@@ -690,7 +703,7 @@ $response = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($response);
-?></code></pre>
+?&gt;</code></pre>
       </div>
 
       <h3>Laravel (HTTP Client)</h3>
@@ -706,14 +719,14 @@ CHIWAWASMS_BASE_URL="https://chiwawahost.com/api/guest/chiwawasms"</code></pre>
         <pre><code class="language-php">use Illuminate\Support\Facades\Http;
 
 $response = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->acceptJson()
-    ->post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
-        'to' => '255712345678',
-        'message' => 'Your order #1042 has been confirmed!',
-        'sender_name' => '',
+    -&gt;acceptJson()
+    -&gt;post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
+        'to' =&gt; '255712345678',
+        'message' =&gt; 'Your order #1042 has been confirmed!',
+        'sender_name' =&gt; '',
     ]);
 
-$data = $response->json();</code></pre>
+$data = $response-&gt;json();</code></pre>
       </div>
 
       <h3>Python (<code>requests</code>)</h3>
@@ -757,7 +770,38 @@ const data = await res.json();
 console.log(data);</code></pre>
       </div>
 
-      <h2 id="get-endpoints">4. Account & Log Endpoints (<code>GET</code>)</h2>
+      <h2 id="responses">4. Response Format</h2>
+      <p>All API responses are returned as JSON wrapped in <code>result</code> (on success) or <code>error</code> (on failure).</p>
+
+      <h3>Success Response (<code>POST /v1_send</code>)</h3>
+      <div class="code-card">
+        <div class="code-header"><span>JSON (200 OK)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "result": {
+    "queued": 1,
+    "segments_per_message": 1,
+    "credits_used": 1,
+    "remaining_credits": 499,
+    "sender_name": "CHIWAWA",
+    "api_message": "Messages queued successfully"
+  },
+  "error": null
+}</code></pre>
+      </div>
+
+      <h3>Error Response</h3>
+      <div class="code-card">
+        <div class="code-header"><span>JSON (4xx / 5xx)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "result": null,
+  "error": {
+    "message": "Invalid or revoked ChiwawaHost API key.",
+    "code": 401
+  }
+}</code></pre>
+      </div>
+
+      <h2 id="get-endpoints">5. Account & Log Endpoints (<code>GET</code>)</h2>
       <p>Use these endpoints to monitor your SMS credit balance, inspect delivery logs, and confirm active Sender IDs before sending campaigns.</p>
 
       <h3>Check Credit Balance (<code>GET /v1_balance</code>)</h3>
@@ -769,11 +813,11 @@ console.log(data);</code></pre>
 
       <div class="code-card">
         <div class="code-header"><span>PHP (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-        <pre><code class="language-php"><?php
+        <pre><code class="language-php">&lt;?php
 $ch = curl_init("https://chiwawahost.com/api/guest/chiwawasms/v1_balance");
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
     ],
 ]);
@@ -781,14 +825,14 @@ $balance = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($balance);
-?></code></pre>
+?&gt;</code></pre>
       </div>
 
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$balance = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
-    ->json();</code></pre>
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
+    -&gt;json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -810,17 +854,18 @@ console.log(await res.json());</code></pre>
       </div>
 
       <h3>Retrieve Message History (<code>GET /v1_messages</code>)</h3>
+      <p>Supports optional query parameters: <code>page</code> (default <code>1</code>), <code>limit</code> (5–100, default <code>20</code>), and <code>status</code> (e.g., <code>delivered</code>, <code>pending</code>, <code>failed</code>).</p>
       <div class="code-card">
         <div class="code-header"><span>cURL</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-        <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/guest/chiwawasms/v1_messages" \
+        <pre><code class="language-bash">curl -X GET "https://chiwawahost.com/api/guest/chiwawasms/v1_messages?page=1&amp;limit=20" \
   -H "Authorization: Bearer YOUR_CHIWAWA_API_KEY"</code></pre>
       </div>
 
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$messages = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
-    ->json();</code></pre>
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_messages', ['page' =&gt; 1, 'limit' =&gt; 20])
+    -&gt;json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -828,6 +873,7 @@ console.log(await res.json());</code></pre>
         <pre><code class="language-python">res = requests.get(
     "https://chiwawahost.com/api/guest/chiwawasms/v1_messages",
     headers={"Authorization": "Bearer YOUR_CHIWAWA_API_KEY"},
+    params={"page": 1, "limit": 20},
     timeout=15,
 )
 print(res.json())</code></pre>
@@ -843,8 +889,8 @@ print(res.json())</code></pre>
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$senders = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
-    ->json();</code></pre>
+    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
+    -&gt;json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -857,18 +903,18 @@ print(res.json())</code></pre>
 print(res.json())</code></pre>
       </div>
 
-      <h2 id="wordpress">5. WordPress Plugin Integration</h2>
+      <h2 id="wordpress">6. WordPress Plugin Integration</h2>
       <p>Running <strong>WordPress</strong> or <strong>WooCommerce</strong>? Skip the code and connect your site with the official ChiwawaSMS plugin:</p>
       <ol>
         <li><strong>Download the plugin <code>.zip</code></strong> from your WordPress plugin area (or request it from support).</li>
-        <li>In your WordPress Dashboard, go to <strong>Plugins > Add New > Upload Plugin</strong>.</li>
+        <li>In your WordPress Dashboard, go to <strong>Plugins &gt; Add New &gt; Upload Plugin</strong>.</li>
         <li>Upload the <code>.zip</code> file, click <strong>Install Now</strong>, and click <strong>Activate Plugin</strong>.</li>
         <li>Open <strong>ChiwawaSMS</strong> in the WordPress sidebar menu.</li>
         <li>Paste your <code>YOUR_CHIWAWA_API_KEY</code>, enter your approved <strong>Sender Name</strong> (optional), and save changes.</li>
         <li>Run a quick test SMS or check your balance inside the plugin to confirm your connection works.</li>
       </ol>
 
-      <h2 id="troubleshooting">6. Quick Troubleshooting Checklist</h2>
+      <h2 id="troubleshooting">7. Quick Troubleshooting Checklist</h2>
       <ul>
         <li><strong>Phone number format:</strong> Always use 12 digits in <code>255XXXXXXXXX</code> format (no <code>+</code>, no spaces, no leading <code>0</code>).</li>
         <li><strong>Sender ID errors:</strong> Call <code>GET /v1_senders</code> to confirm the exact spelling and approval status of your custom Sender ID before passing <code>sender_name</code>.</li>
