@@ -21,12 +21,13 @@
       --radius: 10px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
     html {
       scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -35,6 +36,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.65;
+      overflow-x: hidden;
     }
 
     /* Header */
@@ -43,7 +45,7 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .header-inner {
@@ -64,6 +66,7 @@
       color: var(--text);
       font-weight: 700;
       font-size: 1.05rem;
+      white-space: nowrap;
     }
 
     .brand-badge {
@@ -85,10 +88,28 @@
       color: var(--text-muted);
       text-decoration: none;
       font-weight: 500;
+      transition: color 0.15s;
     }
 
     .header-links a:hover {
       color: var(--accent);
+    }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .menu-toggle:hover {
+      background: var(--bg);
     }
 
     /* Layout */
@@ -152,6 +173,7 @@
       border-radius: var(--radius);
       padding: 36px 40px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      min-width: 0;
     }
 
     .article-card h1 {
@@ -166,6 +188,7 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       font-size: 1.4rem;
+      line-height: 1.3;
       color: var(--text);
       scroll-margin-top: 84px;
     }
@@ -180,6 +203,12 @@
     .article-card li {
       color: #334155;
       font-size: 0.97rem;
+      overflow-wrap: break-word;
+    }
+
+    .article-card ul,
+    .article-card ol {
+      padding-left: 22px;
     }
 
     .article-card hr {
@@ -202,13 +231,16 @@
       color: #991b1b;
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 0.88em;
+      font-size: 0.86em;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-word;
     }
 
     /* Tables */
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 16px 0 24px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -216,6 +248,7 @@
 
     table {
       width: 100%;
+      min-width: 500px;
       border-collapse: collapse;
       font-size: 0.92rem;
       text-align: left;
@@ -224,12 +257,14 @@
     th, td {
       padding: 11px 14px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     th {
       background: #f8fafc;
       font-weight: 600;
       color: var(--text);
+      white-space: nowrap;
     }
 
     tr:last-child td {
@@ -264,12 +299,14 @@
       margin: 12px 0 20px;
       overflow: hidden;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      max-width: 100%;
     }
 
     .code-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       background: var(--code-header);
       padding: 8px 14px;
       font-size: 12px;
@@ -282,9 +319,10 @@
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 5px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -302,6 +340,7 @@
       margin: 0;
       padding: 14px 16px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       color: var(--code-text);
       font-size: 13px;
       line-height: 1.55;
@@ -313,12 +352,13 @@
       padding: 0;
       color: inherit;
       font-family: inherit;
+      white-space: pre;
     }
 
     /* Footer */
     .site-footer {
       text-align: center;
-      padding: 24px;
+      padding: 24px 16px;
       font-size: 0.88rem;
       color: var(--text-muted);
       border-top: 1px solid var(--border);
@@ -331,15 +371,45 @@
       font-weight: 500;
     }
 
+    /* Tablet & Mobile */
     @media (max-width: 860px) {
       .layout {
         grid-template-columns: 1fr;
-        gap: 20px;
-        padding: 20px 16px 48px;
+        gap: 16px;
+        padding: 16px 16px 48px;
       }
 
+      /* Compact horizontal scrollable TOC bar on mobile */
       .sidebar {
         position: static;
+        padding: 12px 14px;
+      }
+
+      .sidebar h4 {
+        margin-bottom: 8px;
+      }
+
+      .sidebar ul {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+      }
+
+      .sidebar li {
+        margin: 0;
+        flex: 0 0 auto;
+      }
+
+      .sidebar a {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        white-space: nowrap;
       }
 
       .article-card {
@@ -347,7 +417,79 @@
       }
 
       .article-card h1 {
-        font-size: 1.6rem;
+        font-size: 1.55rem;
+      }
+
+      .article-card h2 {
+        font-size: 1.25rem;
+        margin-top: 28px;
+      }
+    }
+
+    /* Mobile Header Nav */
+    @media (max-width: 768px) {
+      .header-inner {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .header-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .header-links.open {
+        display: flex;
+      }
+
+      .header-links a {
+        padding: 10px 4px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .header-links a:last-child {
+        border-bottom: none;
+      }
+    }
+
+    /* Small Phones */
+    @media (max-width: 480px) {
+      .layout {
+        padding: 12px 10px 36px;
+      }
+
+      .article-card {
+        padding: 20px 14px;
+        border-radius: 8px;
+      }
+
+      .article-card h1 {
+        font-size: 1.38rem;
+      }
+
+      .article-card p,
+      .article-card li {
+        font-size: 0.93rem;
+      }
+
+      .code-card pre {
+        padding: 12px;
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 9px 10px;
+        font-size: 0.85rem;
       }
     }
   </style>
@@ -360,7 +502,8 @@
         <span class="brand-badge">DOCS</span>
         <span>ChiwawaSMS API</span>
       </a>
-      <nav class="header-links">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="headerNav">☰</button>
+      <nav class="header-links" id="headerNav">
         <a href="https://chiwawahost.com/chiwawasms" target="_blank" rel="noopener">ChiwawaSMS Home</a>
         <a href="https://chiwawahost.com" target="_blank" rel="noopener">ChiwawaHost</a>
         <a href="https://wa.me/255753359588" target="_blank" rel="noopener">WhatsApp Support</a>
@@ -372,17 +515,17 @@
     <aside class="sidebar">
       <h4>On This Page</h4>
       <ul>
-        <li><a href="#auth">1. Base URL &amp; Auth</a></li>
+        <li><a href="#auth">1. Base URL & Auth</a></li>
         <li><a href="#endpoints">2. API Endpoints</a></li>
         <li><a href="#send-sms">3. Sending SMS (POST)</a></li>
-        <li><a href="#get-endpoints">4. Account &amp; Logs (GET)</a></li>
+        <li><a href="#get-endpoints">4. Account & Logs (GET)</a></li>
         <li><a href="#wordpress">5. WordPress Plugin</a></li>
         <li><a href="#troubleshooting">6. Troubleshooting</a></li>
       </ul>
     </aside>
 
     <article class="article-card">
-      <h1>ChiwawaSMS API Integration &amp; WordPress Plugin Guide</h1>
+      <h1>ChiwawaSMS API Integration & WordPress Plugin Guide</h1>
 
       <p>Connect ChiwawaSMS directly to your website, mobile app, ERP, or WordPress store to send OTP codes, order confirmations, payment alerts, and bulk notifications across Tanzania (Vodacom, Yas, Airtel, Halotel, and TTCL).</p>
 
@@ -390,7 +533,7 @@
         <strong>Security Note:</strong> Keep your API key strictly on your backend server. Never paste <code>YOUR_CHIWAWA_API_KEY</code> into frontend JavaScript, mobile app bundles, or public GitHub repositories.
       </blockquote>
 
-      <h2 id="auth">1. Base URL &amp; Authentication</h2>
+      <h2 id="auth">1. Base URL & Authentication</h2>
       <p>All requests must use HTTPS and include your API key as a <strong>Bearer Token</strong> in the <code>Authorization</code> header.</p>
       <ul>
         <li><strong>Base URL:</strong> <code>https://chiwawahost.com/api/client/chiwawasms?role=guest</code></li>
@@ -491,19 +634,19 @@ Content-Type: application/json</code></pre>
       <p>Works on plain PHP sites, CodeIgniter, and custom scripts:</p>
       <div class="code-card">
         <div class="code-header"><span>PHP</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-        <pre><code class="language-php">&lt;?php
+        <pre><code class="language-php"><?php
 $ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_send");
 
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER =&gt; true,
-    CURLOPT_POST =&gt; true,
-    CURLOPT_HTTPHEADER =&gt; [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
         "Content-Type: application/json",
     ],
-    CURLOPT_POSTFIELDS =&gt; json_encode([
-        "to" =&gt; "255712345678",
-        "message" =&gt; "Your OTP code is 482910",
+    CURLOPT_POSTFIELDS => json_encode([
+        "to" => "255712345678",
+        "message" => "Your OTP code is 482910",
     ]),
 ]);
 
@@ -511,7 +654,7 @@ $response = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($response);
-?&gt;</code></pre>
+?></code></pre>
       </div>
 
       <h3>Laravel (HTTP Client)</h3>
@@ -527,14 +670,14 @@ CHIWAWASMS_BASE_URL="https://chiwawahost.com/api/client/chiwawasms?role=guest"</
         <pre><code class="language-php">use Illuminate\Support\Facades\Http;
 
 $response = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    -&gt;acceptJson()
-    -&gt;post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
-        'to' =&gt; '255712345678',
-        'message' =&gt; 'Your order #1042 has been confirmed!',
-        'sender_name' =&gt; '',
+    ->acceptJson()
+    ->post(env('CHIWAWASMS_BASE_URL') . '/v1_send', [
+        'to' => '255712345678',
+        'message' => 'Your order #1042 has been confirmed!',
+        'sender_name' => '',
     ]);
 
-$data = $response-&gt;json();</code></pre>
+$data = $response->json();</code></pre>
       </div>
 
       <h3>Python (<code>requests</code>)</h3>
@@ -578,7 +721,7 @@ const data = await res.json();
 console.log(data);</code></pre>
       </div>
 
-      <h2 id="get-endpoints">4. Account &amp; Log Endpoints (<code>GET</code>)</h2>
+      <h2 id="get-endpoints">4. Account & Log Endpoints (<code>GET</code>)</h2>
       <p>Use these endpoints to monitor your SMS credit balance, inspect delivery logs, and confirm active Sender IDs before sending campaigns.</p>
 
       <h3>Check Credit Balance (<code>GET /v1_balance</code>)</h3>
@@ -590,11 +733,11 @@ console.log(data);</code></pre>
 
       <div class="code-card">
         <div class="code-header"><span>PHP (cURL)</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
-        <pre><code class="language-php">&lt;?php
+        <pre><code class="language-php"><?php
 $ch = curl_init("https://chiwawahost.com/api/client/chiwawasms?role=guest/v1_balance");
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER =&gt; true,
-    CURLOPT_HTTPHEADER =&gt; [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
         "Authorization: Bearer YOUR_CHIWAWA_API_KEY",
     ],
 ]);
@@ -602,14 +745,14 @@ $balance = json_decode(curl_exec($ch), true);
 curl_close($ch);
 
 print_r($balance);
-?&gt;</code></pre>
+?></code></pre>
       </div>
 
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$balance = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
-    -&gt;json();</code></pre>
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_balance')
+    ->json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -640,8 +783,8 @@ console.log(await res.json());</code></pre>
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$messages = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
-    -&gt;json();</code></pre>
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_messages')
+    ->json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -664,8 +807,8 @@ print(res.json())</code></pre>
       <div class="code-card">
         <div class="code-header"><span>Laravel</span><button type="button" class="copy-btn" onclick="copyChiwawaCode(this)">Copy</button></div>
         <pre><code class="language-php">$senders = Http::withToken(env('CHIWAWASMS_API_KEY'))
-    -&gt;get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
-    -&gt;json();</code></pre>
+    ->get(env('CHIWAWASMS_BASE_URL') . '/v1_senders')
+    ->json();</code></pre>
       </div>
 
       <div class="code-card">
@@ -682,7 +825,7 @@ print(res.json())</code></pre>
       <p>Running <strong>WordPress</strong> or <strong>WooCommerce</strong>? Skip the code and connect your site with the official ChiwawaSMS plugin:</p>
       <ol>
         <li><strong>Download the plugin <code>.zip</code></strong> from your WordPress plugin area (or request it from support).</li>
-        <li>In your WordPress Dashboard, go to <strong>Plugins &gt; Add New &gt; Upload Plugin</strong>.</li>
+        <li>In your WordPress Dashboard, go to <strong>Plugins > Add New > Upload Plugin</strong>.</li>
         <li>Upload the <code>.zip</code> file, click <strong>Install Now</strong>, and click <strong>Activate Plugin</strong>.</li>
         <li>Open <strong>ChiwawaSMS</strong> in the WordPress sidebar menu.</li>
         <li>Paste your <code>YOUR_CHIWAWA_API_KEY</code>, enter your approved <strong>Sender Name</strong> (optional), and save changes.</li>
@@ -700,13 +843,25 @@ print(res.json())</code></pre>
   </main>
 
   <footer class="site-footer">
-    &copy; 2026 <a href="https://chiwawahost.com" target="_blank" rel="noopener">ChiwawaHost</a> &middot; ChiwawaSMS API Documentation
+    © 2026 <a href="https://chiwawahost.com" target="_blank" rel="noopener">ChiwawaHost</a> · ChiwawaSMS API Documentation
   </footer>
 
   <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const headerNav = document.getElementById('headerNav');
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = headerNav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', isOpen);
+      menuToggle.innerHTML = isOpen ? '✕' : '☰';
+    });
+
+    // Copy button with fallback
     function copyChiwawaCode(btn) {
       const code = btn.closest('.code-card').querySelector('code').innerText;
-      navigator.clipboard.writeText(code).then(() => {
+
+      const onCopied = () => {
         const original = btn.textContent;
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
@@ -714,7 +869,24 @@ print(res.json())</code></pre>
           btn.textContent = original;
           btn.classList.remove('copied');
         }, 2000);
-      });
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(onCopied);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = code;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          onCopied();
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      }
     }
   </script>
 </body>
